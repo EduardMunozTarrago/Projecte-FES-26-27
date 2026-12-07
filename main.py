@@ -9,10 +9,10 @@ def main():
     funcions.mostrar_limits(entorn)
 
     # Lectures del fitxer numeros.txt (funcions 11 i 12, Arnau Recio)
-    # numeros = funcions.llegir_numeros("numeros.txt")
+    # numeros = funcions.llegir_numeros(funcions.FITXER_NUMEROS)
     # if numeros == []:
-    #     funcions.generar_fitxer_numeros("numeros.txt", 300)
-    #     numeros = funcions.llegir_numeros("numeros.txt")
+    #     funcions.generar_fitxer_numeros(funcions.FITXER_NUMEROS, funcions.QUANTITAT_LECTURES)
+    #     numeros = funcions.llegir_numeros(funcions.FITXER_NUMEROS)
 
     # Sensors (funció 10, Arnau Recio)
     # sensors = funcions.crear_sensors(funcions.SENSORS)
@@ -35,7 +35,7 @@ def main():
             print("Consulta de l'historial pendent de programar.")
         elif opcio == "3":
             # Funció 18 (Gerard Fernández)
-            # funcions.guardar_historial(historial, "historial.txt")
+            # funcions.guardar_historial(historial, funcions.FITXER_HISTORIAL)
             print("Desar l'historial pendent de programar.")
 
         opcio = funcions.triar_opcio_menu()

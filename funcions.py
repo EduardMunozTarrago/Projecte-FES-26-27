@@ -23,6 +23,17 @@ SALA_SERVIDORS = {
 # Identificadors dels sensors virtuals
 SENSORS = ["S1", "S2", "S3"]
 
+# Fitxers del programa
+FITXER_NUMEROS = "numeros.txt"
+FITXER_HISTORIAL = "historial.txt"
+
+# Quantes lectures es generen a numeros.txt i amb quins marges
+QUANTITAT_LECTURES = 300
+TEMPERATURA_MINIMA_FITXER = 16.0
+TEMPERATURA_MAXIMA_FITXER = 29.0
+HUMITAT_MINIMA_FITXER = 25.0
+HUMITAT_MAXIMA_FITXER = 65.0
+
 
 # Funcions 1-6: Eduard Muñoz
 
@@ -87,35 +98,91 @@ def comprovar_valor(valor, minim, maxim):
 
 # Funcions 7-13: Arnau Recio
 
-# Classe Sensor
-#   7. __init__(self, identificador): guarda l'identificador i posa
-#      temperatura i humitat a 0.0 i bateria a 0.
-#   8. actualitzar(self, temperatura, humitat, bateria): canvia els tres valors.
-#   9. mostrar(self): imprimeix "  Sensor S1 -> 22.5 °C | 45.0 % | bateria 90 %".
+# Classe Sensor. Cada objecte té quatre atributs:
+#   self.identificador -> text, per exemple "S1"
+#   self.temperatura   -> decimal, comença a 0.0
+#   self.humitat       -> decimal, comença a 0.0
+#   self.bateria       -> enter, comença a 0
+class Sensor:
 
-# 10. crear_sensors(identificadors) -> llista d'objectes Sensor
+    # 7. Guarda l'identificador i posa els valors inicials
+    def __init__(self, identificador):
+        pass
 
-# 11. generar_fitxer_numeros(nom_fitxer, quantitat) -> res
-#     Escriu "quantitat" línies "temperatura;humitat;bateria" amb random
-#     (temperatura 16-29, humitat 25-65, bateria 0-100).
+    # 8. Canvia temperatura, humitat i bateria pels valors nous
+    def actualitzar(self, temperatura, humitat, bateria):
+        pass
 
-# 12. llegir_numeros(nom_fitxer) -> llista de [temperatura, humitat, bateria]
-#     Si el fitxer no existeix, ho avisa i retorna [].
+    # 9. Imprimeix "  Sensor S1 -> 22.5 °C | 45.0 % | bateria 90 %"
+    def mostrar(self):
+        pass
 
-# 13. assignar_lectures(sensors, numeros, posicio) -> nova posició
-#     Dona a cada sensor la lectura de numeros[posicio]. Al final de la llista torna a 0.
+
+# 10. Rep la llista SENSORS. Retorna una llista d'objectes Sensor
+def crear_sensors(identificadors):
+    pass
+
+
+# 11. Escriu "quantitat" línies "temperatura;humitat;bateria" amb random.
+#     Marges: TEMPERATURA_MINIMA_FITXER - TEMPERATURA_MAXIMA_FITXER,
+#     HUMITAT_MINIMA_FITXER - HUMITAT_MAXIMA_FITXER i bateria 0 - 100.
+#     No retorna res
+def generar_fitxer_numeros(nom_fitxer, quantitat):
+    pass
+
+
+# 12. Retorna una llista de lectures [temperatura, humitat, bateria],
+#     per exemple [[22.5, 45.0, 90], [27.3, 61.2, 15]].
+#     Si el fitxer no existeix, ho avisa i retorna []
+def llegir_numeros(nom_fitxer):
+    pass
+
+
+# 13. Dona a cada sensor la lectura numeros[posicio] i suma 1 a posicio.
+#     Si arriba al final de la llista, torna a 0. Retorna la nova posició
+def assignar_lectures(sensors, numeros, posicio):
+    pass
 
 
 # Funcions 14-18: Gerard Fernández
 
-# 14. analitzar_sensor(sensor, entorn) -> llista d'avisos (textos)
-#     Mostra el sensor i fa servir comprovar_valor (funció 5) per a
-#     temperatura i humitat.
+# Cada entrada de l'historial és un diccionari com aquest:
+#   {
+#       "ronda": 1,
+#       "entorn": "Oficines",
+#       "sensor": "S1",
+#       "temperatura": 27.3,
+#       "humitat": 45.0,
+#       "bateria": 80,
+#       "avisos": ["temperatura alta"],
+#   }
+# Avisos possibles: "temperatura baixa", "temperatura alta",
+# "humitat baixa" i "humitat alta". Llista buida si no n'hi ha cap.
 
-# 15. fer_ronda(sensors, entorn, historial, numero_ronda) -> total d'avisos
 
-# 16. afegir_a_historial(historial, numero_ronda, entorn, sensor, avisos) -> res
+# 14. Mostra el sensor i comprova temperatura i humitat amb comprovar_valor
+#     (funció 5). Retorna la llista d'avisos del sensor
+def analitzar_sensor(sensor, entorn):
+    pass
 
-# 17. mostrar_historial(historial) -> res
 
-# 18. guardar_historial(historial, nom_fitxer) -> res
+# 15. Analitza tots els sensors i els afegeix a l'historial.
+#     Retorna el total d'avisos de la ronda
+def fer_ronda(sensors, entorn, historial, numero_ronda):
+    pass
+
+
+# 16. Crea el diccionari d'una entrada i l'afegeix a l'historial. No retorna res
+def afegir_a_historial(historial, numero_ronda, entorn, sensor, avisos):
+    pass
+
+
+# 17. Mostra l'historial o "L'historial és buit.". No retorna res
+def mostrar_historial(historial):
+    pass
+
+
+# 18. Escriu una línia per entrada: "1;Oficines;S1;27.3;45.0;80;temperatura alta".
+#     Els avisos van units amb " | ". No retorna res
+def guardar_historial(historial, nom_fitxer):
+    pass
