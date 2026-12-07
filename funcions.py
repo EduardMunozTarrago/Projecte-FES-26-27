@@ -24,9 +24,7 @@ SALA_SERVIDORS = {
 SENSORS = ["S1", "S2", "S3"]
 
 
-# ---------------------------------------------------------------
 # Funcions 1-6: Eduard Muñoz
-# ---------------------------------------------------------------
 
 # 1. Demana una opció fins que sigui una de les vàlides
 def llegir_opcio(opcions_valides):
@@ -41,7 +39,6 @@ def llegir_opcio(opcions_valides):
 
 # 2. Menú d'entorn. Retorna el diccionari de l'entorn triat
 def triar_entorn():
-    print()
     print("=== SmartIoT ===")
     print("1. Oficines")
     print("2. Sala de servidors")
@@ -88,9 +85,7 @@ def comprovar_valor(valor, minim, maxim):
 # 6. main() és a main.py
 
 
-# ---------------------------------------------------------------
 # Funcions 7-13: Arnau Recio
-# ---------------------------------------------------------------
 
 # Classe Sensor
 #   7. __init__(self, identificador): guarda l'identificador i posa
@@ -111,9 +106,7 @@ def comprovar_valor(valor, minim, maxim):
 #     Dona a cada sensor la lectura de numeros[posicio]. Al final de la llista torna a 0.
 
 
-# ---------------------------------------------------------------
 # Funcions 14-18: Gerard Fernández
-# ---------------------------------------------------------------
 
 # 14. analitzar_sensor(sensor, entorn) -> llista d'avisos (textos)
 #     Mostra el sensor i fa servir comprovar_valor (funció 5) per a
