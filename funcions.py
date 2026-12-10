@@ -208,26 +208,119 @@ def assignar_lectures(sensors, numeros, posicio):
 # 14. Mostra el sensor i comprova temperatura i humitat amb comprovar_valor
 #     (funció 5). Retorna la llista d'avisos del sensor
 def analitzar_sensor(sensor, entorn):
-    pass
+    sensor.mostrar()
+    avisos = []
+
+    estat_temperatura = comprovar_valor(
+        sensor.temperatura,
+        entorn["temperatura_minima"],
+        entorn["temperatura_maxima"]
+    )
+
+    estat_humitat = comprovar_valor(
+        sensor.humitat,
+        entorn["humitat_minima"],
+        entorn["humitat_maxima"]
+    )
+
+    if estat_temperatura == "baix":
+        avisos.append("temperatura baixa")
+    elif estat_temperatura == "alt":
+        avisos.append("temperatura alta")
+
+    if estat_humitat == "baix":
+        avisos.append("humitat baixa")
+    elif estat_humitat == "alt":
+        avisos.append("humitat alta")
+
+    if avisos:
+        for avis in avisos:
+            print("    AVÍS:", avis)
+    else:
+        print("    Tots els valors són correctes.")
+
+    return avisos
 
 
 # 15. Analitza tots els sensors i els afegeix a l'historial.
 #     Retorna el total d'avisos de la ronda
 def fer_ronda(sensors, entorn, historial, numero_ronda):
-    pass
+    total_avisos = 0
+
+    print()
+    print("=== Ronda", numero_ronda, "-", entorn["nom"], "===")
+
+    for sensor in sensors:
+        avisos = analitzar_sensor(sensor, entorn)
+        afegir_a_historial(
+            historial,
+            numero_ronda,
+            entorn,
+            sensor,
+            avisos
+        )
+        total_avisos += len(avisos)
+
+    print("Total d'avisos:", total_avisos)
+    return total_avisos
 
 
 # 16. Crea el diccionari d'una entrada i l'afegeix a l'historial. No retorna res
 def afegir_a_historial(historial, numero_ronda, entorn, sensor, avisos):
-    pass
+    entrada = {
+        "ronda": numero_ronda,
+        "entorn": entorn["nom"],
+        "sensor": sensor.identificador,
+        "temperatura": sensor.temperatura,
+        "humitat": sensor.humitat,
+        "bateria": sensor.bateria,
+        "avisos": avisos.copy()
+    }
+
+    historial.append(entrada)
 
 
 # 17. Mostra l'historial o "L'historial és buit.". No retorna res
 def mostrar_historial(historial):
-    pass
+    if not historial:
+        print("L'historial és buit.")
+        return
+
+    print()
+    print("=== Historial ===")
+
+    for entrada in historial:
+        avisos = " | ".join(entrada["avisos"])
+
+        if avisos == "":
+            avisos = "Cap"
+
+        print(
+            "Ronda", entrada["ronda"],
+            "|", entrada["entorn"],
+            "| Sensor", entrada["sensor"],
+            "|", entrada["temperatura"], "°C",
+            "|", entrada["humitat"], "%",
+            "| bateria", entrada["bateria"], "%",
+            "| Avisos:", avisos
+        )
 
 
 # 18. Escriu una línia per entrada: "1;Oficines;S1;27.3;45.0;80;temperatura alta".
 #     Els avisos van units amb " | ". No retorna res
 def guardar_historial(historial, nom_fitxer):
-    pass
+    with open(nom_fitxer, "w") as fitxer:
+        for entrada in historial:
+            avisos = " | ".join(entrada["avisos"])
+
+            linia = (
+                str(entrada["ronda"]) + ";"
+                + entrada["entorn"] + ";"
+                + entrada["sensor"] + ";"
+                + str(entrada["temperatura"]) + ";"
+                + str(entrada["humitat"]) + ";"
+                + str(entrada["bateria"]) + ";"
+                + avisos + "\n"
+            )
+
+            fitxer.write(linia)
