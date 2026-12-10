@@ -97,6 +97,8 @@ def comprovar_valor(valor, minim, maxim):
 
 
 # Funcions 7-13: Arnau Recio
+# Cobreixen els requisits 2 (simulació dels sensors) i 3 (visualització
+# de les lectures) de la 2a entrega de SmartCONTROL.
 
 # Classe Sensor. Cada objecte té quatre atributs:
 #   self.identificador -> text, per exemple "S1"
@@ -107,41 +109,84 @@ class Sensor:
 
     # 7. Guarda l'identificador i posa els valors inicials
     def __init__(self, identificador):
-        pass
+        self.identificador = identificador
+        self.temperatura = 0.0
+        self.humitat = 0.0
+        self.bateria = 0
 
     # 8. Canvia temperatura, humitat i bateria pels valors nous
     def actualitzar(self, temperatura, humitat, bateria):
-        pass
+        self.temperatura = temperatura
+        self.humitat = humitat
+        self.bateria = bateria
 
-    # 9. Imprimeix "  Sensor S1 -> 22.5 °C | 45.0 % | bateria 90 %"
+    # 9. Requisit 3: mostra identificador, temperatura, humitat i bateria
+    #    Imprimeix "  Sensor S1 -> 22.5 °C | 45.0 % | bateria 90 %"
     def mostrar(self):
-        pass
+        print("  Sensor", self.identificador, "->", self.temperatura, "°C |",
+              self.humitat, "% | bateria", self.bateria, "%")
 
 
 # 10. Rep la llista SENSORS. Retorna una llista d'objectes Sensor
 def crear_sensors(identificadors):
-    pass
+    sensors = []
+
+    for identificador in identificadors:
+        sensor = Sensor(identificador)
+        sensors.append(sensor)
+
+    return sensors
 
 
-# 11. Escriu "quantitat" línies "temperatura;humitat;bateria" amb random.
+# 11. Requisit 2: simula les lectures dels sensors. Els marges fan que
+#     surtin valors dins i fora dels límits dels dos entorns.
+#     Escriu "quantitat" línies "temperatura;humitat;bateria" amb random.
 #     Marges: TEMPERATURA_MINIMA_FITXER - TEMPERATURA_MAXIMA_FITXER,
 #     HUMITAT_MINIMA_FITXER - HUMITAT_MAXIMA_FITXER i bateria 0 - 100.
 #     No retorna res
 def generar_fitxer_numeros(nom_fitxer, quantitat):
-    pass
+    with open(nom_fitxer, "w") as fitxer:
+        for i in range(quantitat):
+            temperatura = round(random.uniform(TEMPERATURA_MINIMA_FITXER, TEMPERATURA_MAXIMA_FITXER), 1)
+            humitat = round(random.uniform(HUMITAT_MINIMA_FITXER, HUMITAT_MAXIMA_FITXER), 1)
+            bateria = random.randint(0, 100)
+            fitxer.write(str(temperatura) + ";" + str(humitat) + ";" + str(bateria) + "\n")
 
 
 # 12. Retorna una llista de lectures [temperatura, humitat, bateria],
 #     per exemple [[22.5, 45.0, 90], [27.3, 61.2, 15]].
 #     Si el fitxer no existeix, ho avisa i retorna []
 def llegir_numeros(nom_fitxer):
-    pass
+    numeros = []
+
+    try:
+        with open(nom_fitxer, "r") as fitxer:
+            for linia in fitxer:
+                linia = linia.strip()
+
+                if linia != "":
+                    parts = linia.split(";")
+                    lectura = [float(parts[0]), float(parts[1]), int(parts[2])]
+                    numeros.append(lectura)
+    except FileNotFoundError:
+        print("AVÍS: el fitxer", nom_fitxer, "no existeix.")
+        return []
+
+    return numeros
 
 
 # 13. Dona a cada sensor la lectura numeros[posicio] i suma 1 a posicio.
 #     Si arriba al final de la llista, torna a 0. Retorna la nova posició
 def assignar_lectures(sensors, numeros, posicio):
-    pass
+    for sensor in sensors:
+        lectura = numeros[posicio]
+        sensor.actualitzar(lectura[0], lectura[1], lectura[2])
+        posicio = posicio + 1
+
+        if posicio >= len(numeros):
+            posicio = 0
+
+    return posicio
 
 
 # Funcions 14-18: Gerard Fernández

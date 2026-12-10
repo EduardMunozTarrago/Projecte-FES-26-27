@@ -13,9 +13,43 @@ def provar_comprovar_valor():
 
 
 # P2. provar_sensor (Arnau Recio)
+def provar_sensor():
+    sensor = funcions.Sensor("S1")
+    assert sensor.identificador == "S1"
+    assert sensor.temperatura == 0.0
+    assert sensor.humitat == 0.0
+    assert sensor.bateria == 0
+
+    sensor.actualitzar(22.5, 45.0, 90)
+    assert sensor.temperatura == 22.5
+    assert sensor.humitat == 45.0
+    assert sensor.bateria == 90
+
+    sensors = funcions.crear_sensors(funcions.SENSORS)
+    assert len(sensors) == 3
+    assert sensors[0].identificador == "S1"
+    print("P2 correcta")
+
+
 # P3. provar_llegir_numeros (Arnau Recio)
+def provar_llegir_numeros():
+    funcions.generar_fitxer_numeros("prova.txt", 10)
+    numeros = funcions.llegir_numeros("prova.txt")
+    assert len(numeros) == 10
+
+    for lectura in numeros:
+        assert 16 <= lectura[0] <= 29
+        assert 25 <= lectura[1] <= 65
+        assert 0 <= lectura[2] <= 100
+
+    assert funcions.llegir_numeros("no_existeix.txt") == []
+    print("P3 correcta")
+
+
 # P4. provar_analitzar_sensor (Gerard Fernández)
 # P5. provar_historial (Gerard Fernández)
 
 
 provar_comprovar_valor()
+provar_sensor()
+provar_llegir_numeros()
