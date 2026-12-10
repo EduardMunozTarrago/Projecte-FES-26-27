@@ -1,7 +1,8 @@
 # SmartIoT - proves de les funcions que no demanen dades a l'usuari
 
 import funcions
-
+import os
+import tempfile
 
 # P1. comprovar_valor (Eduard Muñoz)
 def provar_comprovar_valor():
