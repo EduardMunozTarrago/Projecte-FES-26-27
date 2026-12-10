@@ -47,9 +47,70 @@ def provar_llegir_numeros():
 
 
 # P4. provar_analitzar_sensor (Gerard Fernández)
-# P5. provar_historial (Gerard Fernández)
+def provar_analitzar_sensor():
+    sensor = funcions.Sensor("S1")
+    sensor.actualitzar(19.0, 65.0, 80)
 
+    avisos = funcions.analitzar_sensor(sensor, funcions.OFICINES)
+    assert avisos == ["temperatura baixa", "humitat alta"]
+
+    sensor.actualitzar(22.0, 45.0, 90)
+    avisos = funcions.analitzar_sensor(sensor, funcions.OFICINES)
+    assert avisos == []
+
+    print("P4 correcta")
+# P5. provar_historial (Gerard Fernández)
+def provar_historial():
+    sensors = [
+        funcions.Sensor("S1"),
+        funcions.Sensor("S2")
+    ]
+    sensors[0].actualitzar(19.0, 65.0, 80)
+    sensors[1].actualitzar(22.0, 45.0, 90)
+
+    historial = []
+    total_avisos = funcions.fer_ronda(
+        sensors,
+        funcions.OFICINES,
+        historial,
+        1
+    )
+
+    assert total_avisos == 2
+    assert len(historial) == 2
+    assert historial[0]["sensor"] == "S1"
+    assert historial[0]["avisos"] == [
+        "temperatura baixa",
+        "humitat alta"
+    ]
+    assert historial[1]["sensor"] == "S2"
+    assert historial[1]["avisos"] == []
+
+    # Desa l'historial en un fitxer temporal i comprova'n el contingut
+    fitxer_temporal = tempfile.NamedTemporaryFile(delete=False)
+    nom_fitxer = fitxer_temporal.name
+    fitxer_temporal.close()
+
+    try:
+        funcions.guardar_historial(historial, nom_fitxer)
+
+        with open(nom_fitxer, "r") as fitxer:
+            linies = fitxer.read().splitlines()
+
+        assert len(linies) == 2
+        assert linies[0] == (
+            "1;Oficines;S1;19.0;65.0;80;"
+            "temperatura baixa | humitat alta"
+        )
+        assert linies[1] == "1;Oficines;S2;22.0;45.0;90;"
+
+    finally:
+        os.remove(nom_fitxer)
+
+    print("P5 correcta")
 
 provar_comprovar_valor()
 provar_sensor()
 provar_llegir_numeros()
+provar_analitzar_sensor()
+provar_historial()
