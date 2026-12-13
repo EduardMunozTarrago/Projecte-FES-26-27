@@ -9,13 +9,13 @@ def main():
     funcions.mostrar_limits(entorn)
 
     # Lectures del fitxer numeros.txt (funcions 11 i 12, Arnau Recio)
-    # numeros = funcions.llegir_numeros(funcions.FITXER_NUMEROS)
-    # if numeros == []:
-    #     funcions.generar_fitxer_numeros(funcions.FITXER_NUMEROS, funcions.QUANTITAT_LECTURES)
-    #     numeros = funcions.llegir_numeros(funcions.FITXER_NUMEROS)
+    numeros = funcions.llegir_numeros(funcions.FITXER_NUMEROS)
+    if numeros == []:
+        funcions.generar_fitxer_numeros(funcions.FITXER_NUMEROS, funcions.QUANTITAT_LECTURES)
+        numeros = funcions.llegir_numeros(funcions.FITXER_NUMEROS)
 
     # Sensors (funció 10, Arnau Recio)
-    # sensors = funcions.crear_sensors(funcions.SENSORS)
+    sensors = funcions.crear_sensors(funcions.SENSORS)
 
     historial = []
     posicio = 0
@@ -26,17 +26,14 @@ def main():
         if opcio == "1":
             numero_ronda = numero_ronda + 1
             # Funció 13 (Arnau Recio) i funció 15 (Gerard Fernández)
-            # posicio = funcions.assignar_lectures(sensors, numeros, posicio)
-            # funcions.fer_ronda(sensors, entorn, historial, numero_ronda)
-            print("Ronda", numero_ronda, "pendent de programar.")
+            posicio = funcions.assignar_lectures(sensors, numeros, posicio)
+            funcions.fer_ronda(sensors, entorn, historial, numero_ronda)
         elif opcio == "2":
             # Funció 17 (Gerard Fernández)
-            # funcions.mostrar_historial(historial)
-            print("Consulta de l'historial pendent de programar.")
+            funcions.mostrar_historial(historial)
         elif opcio == "3":
             # Funció 18 (Gerard Fernández)
-            # funcions.guardar_historial(historial, funcions.FITXER_HISTORIAL)
-            print("Desar l'historial pendent de programar.")
+            funcions.guardar_historial(historial, funcions.FITXER_HISTORIAL)
 
         opcio = funcions.triar_opcio_menu()
 
