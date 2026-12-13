@@ -326,31 +326,43 @@ def guardar_historial(historial, nom_fitxer):
             fitxer.write(linia)
 
 
+
+# Funció 19: Eduard Muñoz
+
+# 19. Llegeix historial.txt i retorna la llista d'entrades, amb el mateix
+#     format que afegir_a_historial (funció 16).
+#     Si el fitxer no existeix retorna []. Les línies incorrectes se salten.
 def llegir_historial(nom_fitxer):
     historial = []
 
     try:
         with open(nom_fitxer, "r") as fitxer:
-            for numero_linia, linia in enumerate(fitxer, start=1):
-                linia = linia.rstrip("\r\n")
-                if not linia.strip():
-                    continue
+            for linia in fitxer:
+                linia = linia.replace("\n", "")
+                parts = linia.split(";")
 
-                try:
-                    ronda, entorn, sensor, temperatura, humitat, bateria, avisos = linia.split(";", 6)
-                    entrada = {
-                        "ronda": int(ronda),
-                        "entorn": entorn,
-                        "sensor": sensor,
-                        "temperatura": float(temperatura),
-                        "humitat": float(humitat),
-                        "bateria": int(bateria),
-                        "avisos": avisos.split(" | ") if avisos else []
-                    }
-                except ValueError as error:
-                    raise ValueError(f"Línia {numero_linia} incorrecta a {nom_fitxer}.") from error
+                if len(parts) != 7:
+                    if linia != "":
+                        print("AVÍS: línia incorrecta a", nom_fitxer, "->", linia)
+                else:
+                    try:
+                        if parts[6] == "":
+                            avisos = []
+                        else:
+                            avisos = parts[6].split(" | ")
 
-                historial.append(entrada)
+                        entrada = {
+                            "ronda": int(parts[0]),
+                            "entorn": parts[1],
+                            "sensor": parts[2],
+                            "temperatura": float(parts[3]),
+                            "humitat": float(parts[4]),
+                            "bateria": int(parts[5]),
+                            "avisos": avisos,
+                        }
+                        historial.append(entrada)
+                    except ValueError:
+                        print("AVÍS: línia incorrecta a", nom_fitxer, "->", linia)
     except FileNotFoundError:
         return []
 
