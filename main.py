@@ -5,6 +5,9 @@ import funcions
 
 # 6. Flux principal del programa (Eduard Muñoz)
 def main():
+    entorn = funcions.triar_entorn()
+    funcions.mostrar_limits(entorn)
+
     # Historial desat en execucions anteriors (funció 19)
     historial = funcions.llegir_historial(funcions.FITXER_HISTORIAL)
 
@@ -14,17 +17,23 @@ def main():
         if entrada["ronda"] > numero_ronda:
             numero_ronda = entrada["ronda"]
 
-    entorn = funcions.triar_entorn()
-    funcions.mostrar_limits(entorn)
+    if historial == []:
+        print("No hi ha historial anterior. Es comença de zero.")
+    else:
+        print("S'ha carregat l'historial anterior:", len(historial), "lectures. Última ronda:", numero_ronda)
 
     # Lectures del fitxer numeros.txt (funcions 11 i 12, Arnau Recio)
     numeros = funcions.llegir_numeros(funcions.FITXER_NUMEROS)
     if numeros == []:
         funcions.generar_fitxer_numeros(funcions.FITXER_NUMEROS, funcions.QUANTITAT_LECTURES)
         numeros = funcions.llegir_numeros(funcions.FITXER_NUMEROS)
+        print("S'ha creat", funcions.FITXER_NUMEROS, "amb", len(numeros), "lectures noves.")
+    else:
+        print("S'han llegit", len(numeros), "lectures de", funcions.FITXER_NUMEROS)
 
     # Sensors (funció 10, Arnau Recio)
     sensors = funcions.crear_sensors(funcions.SENSORS)
+    print("Sensors preparats:", len(sensors))
 
     # Continua llegint numeros.txt on es va quedar: cada entrada de
     # l'historial va gastar una lectura
@@ -42,7 +51,11 @@ def main():
             funcions.mostrar_historial(historial)
         elif opcio == "3":
             # Funció 18 (Gerard Fernández)
-            funcions.guardar_historial(historial, funcions.FITXER_HISTORIAL)
+            if historial == []:
+                print("No hi ha cap ronda per desar.")
+            else:
+                funcions.guardar_historial(historial, funcions.FITXER_HISTORIAL)
+                print("S'han desat", len(historial), "lectures a", funcions.FITXER_HISTORIAL)
 
         opcio = funcions.triar_opcio_menu()
 
