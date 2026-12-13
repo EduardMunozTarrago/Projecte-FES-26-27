@@ -324,3 +324,34 @@ def guardar_historial(historial, nom_fitxer):
             )
 
             fitxer.write(linia)
+
+
+def llegir_historial(nom_fitxer):
+    historial = []
+
+    try:
+        with open(nom_fitxer, "r") as fitxer:
+            for numero_linia, linia in enumerate(fitxer, start=1):
+                linia = linia.rstrip("\r\n")
+                if not linia.strip():
+                    continue
+
+                try:
+                    ronda, entorn, sensor, temperatura, humitat, bateria, avisos = linia.split(";", 6)
+                    entrada = {
+                        "ronda": int(ronda),
+                        "entorn": entorn,
+                        "sensor": sensor,
+                        "temperatura": float(temperatura),
+                        "humitat": float(humitat),
+                        "bateria": int(bateria),
+                        "avisos": avisos.split(" | ") if avisos else []
+                    }
+                except ValueError as error:
+                    raise ValueError(f"Línia {numero_linia} incorrecta a {nom_fitxer}.") from error
+
+                historial.append(entrada)
+    except FileNotFoundError:
+        return []
+
+    return historial

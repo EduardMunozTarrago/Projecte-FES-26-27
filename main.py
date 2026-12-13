@@ -5,6 +5,16 @@ import funcions
 
 # 6. Flux principal del programa (Eduard Muñoz)
 def main():
+    try:
+        historial = funcions.llegir_historial(funcions.FITXER_HISTORIAL)
+    except (OSError, ValueError) as error:
+        print("No s'ha pogut llegir l'historial:", error)
+        return
+
+    numero_ronda = 0
+    for entrada in historial:
+        numero_ronda = max(numero_ronda, entrada["ronda"])
+
     entorn = funcions.triar_entorn()
     funcions.mostrar_limits(entorn)
 
@@ -17,9 +27,7 @@ def main():
     # Sensors (funció 10, Arnau Recio)
     sensors = funcions.crear_sensors(funcions.SENSORS)
 
-    historial = []
     posicio = 0
-    numero_ronda = 0
 
     opcio = funcions.triar_opcio_menu()
     while opcio != "4":

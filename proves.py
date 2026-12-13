@@ -94,6 +94,7 @@ def provar_historial():
 
     try:
         funcions.guardar_historial(historial, nom_fitxer)
+        assert funcions.llegir_historial(nom_fitxer) == historial
 
         with open(nom_fitxer, "r") as fitxer:
             linies = fitxer.read().splitlines()
