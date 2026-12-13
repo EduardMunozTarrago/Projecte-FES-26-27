@@ -39,25 +39,47 @@ def main():
     # l'historial va gastar una lectura
     posicio = len(historial) % len(numeros)
 
+    # Passa a False quan es fa una ronda i a True quan es desa
+    desat = True
+
     opcio = funcions.triar_opcio_menu()
-    while opcio != "4":
+    while opcio != "6":
         if opcio == "1":
             numero_ronda = numero_ronda + 1
             # Funció 13 (Arnau Recio) i funció 15 (Gerard Fernández)
             posicio = funcions.assignar_lectures(sensors, numeros, posicio)
             funcions.fer_ronda(sensors, entorn, historial, numero_ronda)
+            desat = False
         elif opcio == "2":
             # Funció 17 (Gerard Fernández)
             funcions.mostrar_historial(historial)
         elif opcio == "3":
+            # Funció 21 i funció 17
+            amb_avisos = funcions.filtrar_amb_avisos(historial)
+            if amb_avisos == []:
+                print("No hi ha cap lectura amb avisos.")
+            else:
+                funcions.mostrar_historial(amb_avisos)
+        elif opcio == "4":
+            # Funcions 22 i 23
+            funcions.mostrar_estadistiques(historial)
+        elif opcio == "5":
             # Funció 18 (Gerard Fernández)
             if historial == []:
                 print("No hi ha cap ronda per desar.")
             else:
                 funcions.guardar_historial(historial, funcions.FITXER_HISTORIAL)
                 print("S'han desat", len(historial), "lectures a", funcions.FITXER_HISTORIAL)
+                desat = True
 
         opcio = funcions.triar_opcio_menu()
+
+    # Funció 24: avisa si hi ha rondes sense desar
+    if desat == False:
+        resposta = funcions.preguntar_desar()
+        if resposta == "s":
+            funcions.guardar_historial(historial, funcions.FITXER_HISTORIAL)
+            print("S'han desat", len(historial), "lectures a", funcions.FITXER_HISTORIAL)
 
     print()
     print("Fins aviat!")

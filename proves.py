@@ -111,8 +111,40 @@ def provar_historial():
 
     print("P5 correcta")
 
+# P6. Funcions 20-22 (Eduard Muñoz)
+def provar_funcions_noves():
+    sensor = funcions.Sensor("S1")
+    sensor.actualitzar(22.0, 45.0, 19)
+    assert funcions.bateria_baixa(sensor) == True
+    assert funcions.analitzar_sensor(sensor, funcions.OFICINES) == ["bateria baixa"]
+    sensor.actualitzar(22.0, 45.0, 20)
+    assert funcions.bateria_baixa(sensor) == False
+
+    historial = [
+        {"ronda": 1, "entorn": "Oficines", "sensor": "S1", "temperatura": 19.0,
+         "humitat": 65.0, "bateria": 80, "avisos": ["temperatura baixa", "humitat alta"]},
+        {"ronda": 1, "entorn": "Oficines", "sensor": "S2", "temperatura": 23.0,
+         "humitat": 45.0, "bateria": 90, "avisos": []},
+    ]
+    amb_avisos = funcions.filtrar_amb_avisos(historial)
+    assert len(amb_avisos) == 1
+    assert amb_avisos[0]["sensor"] == "S1"
+    assert funcions.filtrar_amb_avisos([]) == []
+
+    estadistiques = funcions.calcular_estadistiques(historial)
+    assert estadistiques["temperatura_mitjana"] == 21.0
+    assert estadistiques["temperatura_maxima"] == 23.0
+    assert estadistiques["temperatura_minima"] == 19.0
+    assert estadistiques["humitat_mitjana"] == 55.0
+    assert estadistiques["humitat_maxima"] == 65.0
+    assert estadistiques["humitat_minima"] == 45.0
+    assert funcions.calcular_estadistiques([]) == {}
+    print("P6 correcta")
+
+
 provar_comprovar_valor()
 provar_sensor()
 provar_llegir_numeros()
 provar_analitzar_sensor()
 provar_historial()
+provar_funcions_noves()

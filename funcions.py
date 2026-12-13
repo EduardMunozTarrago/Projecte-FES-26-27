@@ -34,6 +34,9 @@ TEMPERATURA_MAXIMA_FITXER = 29.0
 HUMITAT_MINIMA_FITXER = 25.0
 HUMITAT_MAXIMA_FITXER = 65.0
 
+# Per sota d'aquest percentatge de bateria es mostra un avís
+BATERIA_MINIMA = 20
+
 
 # Funcions 1-6: Eduard Muñoz
 
@@ -70,16 +73,18 @@ def mostrar_limits(entorn):
     print("  Humitat:", entorn["humitat_minima"], "-", entorn["humitat_maxima"], "%")
 
 
-# 4. Menú principal. Retorna "1", "2", "3" o "4"
+# 4. Menú principal. Retorna una opció de "1" a "6"
 def triar_opcio_menu():
     print()
     print("Menú principal")
     print("1. Fer una ronda")
     print("2. Consultar l'historial")
-    print("3. Desar les dades")
-    print("4. Sortir")
+    print("3. Veure només les lectures amb avisos")
+    print("4. Veure les estadístiques")
+    print("5. Desar les dades")
+    print("6. Sortir")
 
-    opcio = llegir_opcio(["1", "2", "3", "4"])
+    opcio = llegir_opcio(["1", "2", "3", "4", "5", "6"])
     return opcio
 
 
@@ -202,7 +207,7 @@ def assignar_lectures(sensors, numeros, posicio):
 #       "avisos": ["temperatura alta"],
 #   }
 # Avisos possibles: "temperatura baixa", "temperatura alta",
-# "humitat baixa" i "humitat alta". Llista buida si no n'hi ha cap.
+# "humitat baixa", "humitat alta" i "bateria baixa". Llista buida si no n'hi ha cap.
 
 
 # 14. Mostra el sensor i comprova temperatura i humitat amb comprovar_valor
@@ -232,6 +237,10 @@ def analitzar_sensor(sensor, entorn):
         avisos.append("humitat baixa")
     elif estat_humitat == "alt":
         avisos.append("humitat alta")
+
+    # Funció 20: avís de bateria baixa
+    if bateria_baixa(sensor):
+        avisos.append("bateria baixa")
 
     if avisos:
         for avis in avisos:
@@ -367,3 +376,87 @@ def llegir_historial(nom_fitxer):
         return []
 
     return historial
+
+
+# Funcions 20-24: Eduard Muñoz
+
+# 20. Retorna True si la bateria del sensor és més baixa que BATERIA_MINIMA.
+#     Fa servir comprovar_valor (funció 5). La bateria mai pot passar de 100
+def bateria_baixa(sensor):
+    estat = comprovar_valor(sensor.bateria, BATERIA_MINIMA, 100)
+
+    if estat == "baix":
+        return True
+    else:
+        return False
+
+
+# 21. Retorna una llista nova només amb les entrades que tenen algun avís
+def filtrar_amb_avisos(historial):
+    amb_avisos = []
+
+    for entrada in historial:
+        if entrada["avisos"] != []:
+            amb_avisos.append(entrada)
+
+    return amb_avisos
+
+
+# 22. Calcula la mitjana, el màxim i el mínim de temperatura i humitat.
+#     Retorna un diccionari amb els sis valors. Si l'historial és buit retorna {}
+def calcular_estadistiques(historial):
+    if historial == []:
+        return {}
+
+    suma_temperatura = 0
+    suma_humitat = 0
+    temperatura_maxima = historial[0]["temperatura"]
+    temperatura_minima = historial[0]["temperatura"]
+    humitat_maxima = historial[0]["humitat"]
+    humitat_minima = historial[0]["humitat"]
+
+    for entrada in historial:
+        suma_temperatura = suma_temperatura + entrada["temperatura"]
+        suma_humitat = suma_humitat + entrada["humitat"]
+
+        if entrada["temperatura"] > temperatura_maxima:
+            temperatura_maxima = entrada["temperatura"]
+        if entrada["temperatura"] < temperatura_minima:
+            temperatura_minima = entrada["temperatura"]
+        if entrada["humitat"] > humitat_maxima:
+            humitat_maxima = entrada["humitat"]
+        if entrada["humitat"] < humitat_minima:
+            humitat_minima = entrada["humitat"]
+
+    estadistiques = {
+        "temperatura_mitjana": round(suma_temperatura / len(historial), 1),
+        "temperatura_maxima": temperatura_maxima,
+        "temperatura_minima": temperatura_minima,
+        "humitat_mitjana": round(suma_humitat / len(historial), 1),
+        "humitat_maxima": humitat_maxima,
+        "humitat_minima": humitat_minima,
+    }
+    return estadistiques
+
+
+# 23. Mostra les estadístiques de la funció 22. No retorna res
+def mostrar_estadistiques(historial):
+    estadistiques = calcular_estadistiques(historial)
+
+    if estadistiques == {}:
+        print("Encara no hi ha lectures per fer estadístiques.")
+    else:
+        print()
+        print("=== Estadístiques de", len(historial), "lectures ===")
+        print("  Temperatura -> mitjana", estadistiques["temperatura_mitjana"], "°C | màxima",
+              estadistiques["temperatura_maxima"], "°C | mínima", estadistiques["temperatura_minima"], "°C")
+        print("  Humitat -> mitjana", estadistiques["humitat_mitjana"], "% | màxima",
+              estadistiques["humitat_maxima"], "% | mínima", estadistiques["humitat_minima"], "%")
+
+
+# 24. Pregunta si es vol desar abans de sortir. Retorna "s" o "n"
+def preguntar_desar():
+    print()
+    print("Tens rondes sense desar. Vols desar-les abans de sortir? (s/n)")
+    resposta = llegir_opcio(["s", "n"])
+    return resposta
