@@ -160,7 +160,8 @@ def generar_fitxer_numeros(nom_fitxer, quantitat):
 
 # 12. Retorna una llista de lectures [temperatura, humitat, bateria],
 #     per exemple [[22.5, 45.0, 90], [27.3, 61.2, 15]].
-#     Si el fitxer no existeix, ho avisa i retorna []
+#     Si el fitxer no existeix, ho avisa i retorna [].
+#     Les línies incorrectes s'avisen i se salten
 def llegir_numeros(nom_fitxer):
     numeros = []
 
@@ -171,8 +172,15 @@ def llegir_numeros(nom_fitxer):
 
                 if linia != "":
                     parts = linia.split(";")
-                    lectura = [float(parts[0]), float(parts[1]), int(parts[2])]
-                    numeros.append(lectura)
+
+                    if len(parts) != 3:
+                        print("AVÍS: línia incorrecta a", nom_fitxer, "->", linia)
+                    else:
+                        try:
+                            lectura = [float(parts[0]), float(parts[1]), int(parts[2])]
+                            numeros.append(lectura)
+                        except ValueError:
+                            print("AVÍS: línia incorrecta a", nom_fitxer, "->", linia)
     except FileNotFoundError:
         print("AVÍS: el fitxer", nom_fitxer, "no existeix.")
         return []
@@ -316,23 +324,30 @@ def mostrar_historial(historial):
 
 
 # 18. Escriu una línia per entrada: "1;Oficines;S1;27.3;45.0;80;temperatura alta".
-#     Els avisos van units amb " | ". No retorna res
+#     Els avisos van units amb " | ".
+#     Retorna True si s'ha desat i False si no s'ha pogut escriure el fitxer
 def guardar_historial(historial, nom_fitxer):
-    with open(nom_fitxer, "w") as fitxer:
-        for entrada in historial:
-            avisos = " | ".join(entrada["avisos"])
+    try:
+        with open(nom_fitxer, "w") as fitxer:
+            for entrada in historial:
+                avisos = " | ".join(entrada["avisos"])
 
-            linia = (
-                str(entrada["ronda"]) + ";"
-                + entrada["entorn"] + ";"
-                + entrada["sensor"] + ";"
-                + str(entrada["temperatura"]) + ";"
-                + str(entrada["humitat"]) + ";"
-                + str(entrada["bateria"]) + ";"
-                + avisos + "\n"
-            )
+                linia = (
+                    str(entrada["ronda"]) + ";"
+                    + entrada["entorn"] + ";"
+                    + entrada["sensor"] + ";"
+                    + str(entrada["temperatura"]) + ";"
+                    + str(entrada["humitat"]) + ";"
+                    + str(entrada["bateria"]) + ";"
+                    + avisos + "\n"
+                )
 
-            fitxer.write(linia)
+                fitxer.write(linia)
+    except OSError:
+        print("ERROR: no s'ha pogut escriure a", nom_fitxer)
+        return False
+
+    return True
 
 
 

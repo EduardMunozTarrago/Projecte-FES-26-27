@@ -44,6 +44,13 @@ def provar_llegir_numeros():
         assert 0 <= lectura[2] <= 100
 
     assert funcions.llegir_numeros("no_existeix.txt") == []
+
+    # Les línies mal escrites se salten i la resta es llegeix
+    with open("prova.txt", "w") as fitxer:
+        fitxer.write("22.5;45.0;90\nabc;50;40\n20;45\n19.0;30.5;10\n")
+    numeros = funcions.llegir_numeros("prova.txt")
+    assert numeros == [[22.5, 45.0, 90], [19.0, 30.5, 10]]
+    os.remove("prova.txt")
     print("P3 correcta")
 
 
@@ -93,7 +100,7 @@ def provar_historial():
     fitxer_temporal.close()
 
     try:
-        funcions.guardar_historial(historial, nom_fitxer)
+        assert funcions.guardar_historial(historial, nom_fitxer) == True
         assert funcions.llegir_historial(nom_fitxer) == historial
 
         with open(nom_fitxer, "r") as fitxer:
@@ -108,6 +115,9 @@ def provar_historial():
 
     finally:
         os.remove(nom_fitxer)
+
+    # Si no es pot escriure el fitxer, retorna False i no s'atura
+    assert funcions.guardar_historial(historial, "carpeta_que_no_existeix/historial.txt") == False
 
     print("P5 correcta")
 

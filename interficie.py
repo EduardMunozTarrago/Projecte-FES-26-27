@@ -2,6 +2,7 @@
 # Fa el mateix que main.py, però amb finestres i botons en lloc del menú
 # de text. Reutilitza les funcions de funcions.py sense canviar-les.
 
+import os
 import tkinter
 from tkinter import ttk
 from tkinter import messagebox
@@ -77,8 +78,9 @@ def preparar_dades(entorn):
         numeros = funcions.llegir_numeros(funcions.FITXER_NUMEROS)
     estat["numeros"] = numeros
 
+    # Cada ronda gasta una lectura per sensor
     estat["sensors"] = funcions.crear_sensors(funcions.SENSORS)
-    estat["posicio"] = len(estat["historial"]) % len(numeros)
+    estat["posicio"] = (numero_ronda * len(estat["sensors"])) % len(numeros)
     estat["desat"] = True
 
 
@@ -207,6 +209,12 @@ def crear_pantalla_principal():
     elements["grafic"] = tkinter.Canvas(marc_grafic, bg=COLOR_TARGETA, highlightthickness=0)
     elements["grafic"].pack(fill="both", expand=True, pady=(6, 0))
 
+    # Quan la finestra canvia de mida, es torna a dibuixar el gràfic
+    def redibuixar(event):
+        dibuixar_grafic()
+
+    elements["grafic"].bind("<Configure>", redibuixar)
+
     # Barra de missatges
     elements["missatge"] = tkinter.Label(finestra, text="", font=("Arial", 10), anchor="w",
                                          bg=COLOR_TARGETA, fg=COLOR_SUAU, padx=20, pady=6)
@@ -283,15 +291,32 @@ def actualitzar_targeta(targeta, entrada):
 def actualitzar_pantalla():
     elements["subtitol"].config(text=estat["entorn"]["nom"] + "  ·  ronda " + str(estat["numero_ronda"]))
 
-    # Les últimes entrades de l'historial són les de l'última ronda
-    historial = estat["historial"]
-    quantitat = len(estat["sensors"])
-    if len(historial) >= quantitat:
-        ultima_ronda = historial[len(historial) - quantitat:]
-        for i in range(quantitat):
-            actualitzar_targeta(elements["targetes"][i], ultima_ronda[i])
+    # Última ronda feta en aquest entorn
+    lectures = lectures_entorn()
+    ultima_ronda = 0
+    for entrada in lectures:
+        if entrada["ronda"] > ultima_ronda:
+            ultima_ronda = entrada["ronda"]
+
+    # Cada targeta busca la lectura del seu sensor en aquesta ronda.
+    # Si no la troba (línia perduda de l'historial), la targeta no canvia
+    for i in range(len(estat["sensors"])):
+        identificador = estat["sensors"][i].identificador
+        for entrada in lectures:
+            if entrada["ronda"] == ultima_ronda and entrada["sensor"] == identificador:
+                actualitzar_targeta(elements["targetes"][i], entrada)
 
     dibuixar_grafic()
+
+
+# Retorna només les entrades de l'historial de l'entorn triat.
+# L'historial pot tenir lectures dels dos entorns i els límits són diferents
+def lectures_entorn():
+    lectures = []
+    for entrada in estat["historial"]:
+        if entrada["entorn"] == estat["entorn"]["nom"]:
+            lectures.append(entrada)
+    return lectures
 
 
 # Botons del gràfic: canvien la magnitud i el tornen a dibuixar
@@ -350,25 +375,29 @@ def dibuixar_grafic():
                           fill=COLOR_SUAU, font=("Arial", 9))
         valor = valor + escala["pas"]
 
-    # Rondes que es dibuixen: les últimes RONDES_GRAFIC
-    primera_ronda = estat["numero_ronda"] - RONDES_GRAFIC + 1
-    if primera_ronda < 1:
-        primera_ronda = 1
-    quantes_rondes = estat["numero_ronda"] - primera_ronda + 1
+    # Rondes d'aquest entorn, sense repetir i en ordre. Només les últimes RONDES_GRAFIC
+    lectures_totes = lectures_entorn()
+    rondes = []
+    for entrada in lectures_totes:
+        if entrada["ronda"] not in rondes:
+            rondes.append(entrada["ronda"])
+    rondes.sort()
+    if len(rondes) > RONDES_GRAFIC:
+        rondes = rondes[len(rondes) - RONDES_GRAFIC:]
 
-    if quantes_rondes < 1:
+    if rondes == []:
         llenc.create_text((esquerra + dreta) / 2, (dalt + baix) / 2, fill=COLOR_SUAU,
                           text="Prem «Fer una ronda» per veure el gràfic", font=("Arial", 12))
         return
 
     # Converteix un número de ronda en la seva posició horitzontal (x)
     def posicio_x(ronda):
-        if quantes_rondes == 1:
+        if len(rondes) == 1:
             return (esquerra + dreta) / 2
-        proporcio = (ronda - primera_ronda) / (quantes_rondes - 1)
+        proporcio = rondes.index(ronda) / (len(rondes) - 1)
         return esquerra + proporcio * (dreta - esquerra)
 
-    for ronda in range(primera_ronda, estat["numero_ronda"] + 1):
+    for ronda in rondes:
         llenc.create_text(posicio_x(ronda), baix + 14, text="R" + str(ronda),
                           fill=COLOR_SUAU, font=("Arial", 9))
 
@@ -378,8 +407,8 @@ def dibuixar_grafic():
         color = COLORS_SENSORS[identificador]
 
         lectures = []
-        for entrada in estat["historial"]:
-            if entrada["sensor"] == identificador and entrada["ronda"] >= primera_ronda:
+        for entrada in lectures_totes:
+            if entrada["sensor"] == identificador and entrada["ronda"] in rondes:
                 lectures.append(entrada)
 
         # create_line vol una llista de coordenades: x1, y1, x2, y2...
@@ -421,7 +450,7 @@ def fer_ronda():
 def obrir_taula(llista, titol):
     finestra = tkinter.Toplevel(elements["finestra"])
     finestra.title(titol)
-    finestra.geometry("800x420")
+    finestra.geometry("930x420")
     finestra.configure(bg=COLOR_FONS)
 
     text_titol = tkinter.Label(finestra, text=titol + " (" + str(len(llista)) + " lectures)",
@@ -436,15 +465,17 @@ def obrir_taula(llista, titol):
     estil.configure("Treeview.Heading", background=COLOR_BOTO, foreground=COLOR_TEXT,
                     font=("Arial", 10, "bold"), relief="flat")
 
-    columnes = ["ronda", "sensor", "temperatura", "humitat", "bateria", "avisos"]
+    columnes = ["ronda", "entorn", "sensor", "temperatura", "humitat", "bateria", "avisos"]
     taula = ttk.Treeview(finestra, columns=columnes, show="headings")
     taula.heading("ronda", text="Ronda")
+    taula.heading("entorn", text="Entorn")
     taula.heading("sensor", text="Sensor")
     taula.heading("temperatura", text="Temperatura (°C)")
     taula.heading("humitat", text="Humitat (%)")
     taula.heading("bateria", text="Bateria (%)")
     taula.heading("avisos", text="Avisos")
     taula.column("ronda", width=60, anchor="center")
+    taula.column("entorn", width=130, anchor="center")
     taula.column("sensor", width=60, anchor="center")
     taula.column("temperatura", width=140, anchor="center")
     taula.column("humitat", width=100, anchor="center")
@@ -460,7 +491,7 @@ def obrir_taula(llista, titol):
             etiqueta = ""
         else:
             etiqueta = "avis"
-        valors = [entrada["ronda"], entrada["sensor"], entrada["temperatura"],
+        valors = [entrada["ronda"], entrada["entorn"], entrada["sensor"], entrada["temperatura"],
                   entrada["humitat"], entrada["bateria"], avisos]
         taula.insert("", "end", values=valors, tags=[etiqueta])
 
@@ -496,7 +527,8 @@ def veure_estadistiques():
     finestra.title("Estadístiques")
     finestra.configure(bg=COLOR_FONS, padx=20, pady=16)
 
-    titol = tkinter.Label(finestra, text="Estadístiques de " + str(len(estat["historial"])) + " lectures",
+    titol = tkinter.Label(finestra, text="Estadístiques de " + str(len(estat["historial"]))
+                          + " lectures (tots els entorns)",
                           font=("Arial", 13, "bold"), bg=COLOR_FONS, fg=COLOR_TEXT)
     titol.grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 10))
 
@@ -526,15 +558,21 @@ def veure_estadistiques():
         fila = fila + 2
 
 
-# Opció 5: desar (funció 18)
+# Opció 5: desar (funció 18). Retorna False només si no s'ha pogut desar
 def desar():
     if estat["historial"] == []:
         mostrar_missatge("No hi ha cap ronda per desar.")
-    else:
-        funcions.guardar_historial(estat["historial"], funcions.FITXER_HISTORIAL)
+    elif estat["desat"] == True:
+        mostrar_missatge("No hi ha canvis per desar.")
+    elif funcions.guardar_historial(estat["historial"], funcions.FITXER_HISTORIAL):
         estat["desat"] = True
         mostrar_missatge("S'han desat " + str(len(estat["historial"])) + " lectures a "
                          + funcions.FITXER_HISTORIAL)
+    else:
+        messagebox.showerror("Desar", "No s'ha pogut escriure " + funcions.FITXER_HISTORIAL
+                             + ". Les rondes noves encara no estan desades.")
+        return False
+    return True
 
 
 # Opció 6: sortir. Si hi ha rondes sense desar, ho pregunta (com la funció 24)
@@ -544,14 +582,20 @@ def sortir():
         if resposta == None:
             return
         if resposta == True:
-            desar()
+            # Si no s'ha pogut desar, no es tanca per no perdre les rondes
+            if desar() == False:
+                return
     elements["finestra"].destroy()
 
 
 def main():
+    # Treballa a la carpeta del programa, per trobar sempre els mateixos fitxers
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
     finestra = tkinter.Tk()
     finestra.title("SmartIoT")
     finestra.geometry("1000x680")
+    finestra.minsize(1000, 600)
     finestra.configure(bg=COLOR_FONS)
     elements["finestra"] = finestra
     crear_pantalla_entorn()

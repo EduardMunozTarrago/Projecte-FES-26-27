@@ -1,10 +1,15 @@
 # SmartIoT - monitor de sensors IoT per a oficines i sales de servidors
 
+import os
+
 import funcions
 
 
 # 6. Flux principal del programa (Eduard Muñoz)
 def main():
+    # Treballa a la carpeta del programa, per trobar sempre els mateixos fitxers
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
     entorn = funcions.triar_entorn()
     funcions.mostrar_limits(entorn)
 
@@ -35,9 +40,9 @@ def main():
     sensors = funcions.crear_sensors(funcions.SENSORS)
     print("Sensors preparats:", len(sensors))
 
-    # Continua llegint numeros.txt on es va quedar: cada entrada de
-    # l'historial va gastar una lectura
-    posicio = len(historial) % len(numeros)
+    # Continua llegint numeros.txt on es va quedar: cada ronda
+    # gasta una lectura per sensor
+    posicio = (numero_ronda * len(sensors)) % len(numeros)
 
     # Passa a False quan es fa una ronda i a True quan es desa
     desat = True
@@ -67,8 +72,9 @@ def main():
             # Funció 18 (Gerard Fernández)
             if historial == []:
                 print("No hi ha cap ronda per desar.")
-            else:
-                funcions.guardar_historial(historial, funcions.FITXER_HISTORIAL)
+            elif desat == True:
+                print("No hi ha canvis per desar.")
+            elif funcions.guardar_historial(historial, funcions.FITXER_HISTORIAL):
                 print("S'han desat", len(historial), "lectures a", funcions.FITXER_HISTORIAL)
                 desat = True
 
@@ -78,8 +84,10 @@ def main():
     if desat == False:
         resposta = funcions.preguntar_desar()
         if resposta == "s":
-            funcions.guardar_historial(historial, funcions.FITXER_HISTORIAL)
-            print("S'han desat", len(historial), "lectures a", funcions.FITXER_HISTORIAL)
+            if funcions.guardar_historial(historial, funcions.FITXER_HISTORIAL):
+                print("S'han desat", len(historial), "lectures a", funcions.FITXER_HISTORIAL)
+            else:
+                print("Les rondes noves no s'han pogut desar.")
 
     print()
     print("Fins aviat!")
